@@ -17,14 +17,16 @@
 .directoryLayout{position:relative;width:100%;max-width:1120px;margin:-38px auto 30px;padding:0 18px}
 .directoryLayout>.container{min-width:0;max-width:none;margin:0;padding:0}
 .directoryLayout>.adSlotWide{margin:0 0 16px;background:#f6faf7}
-.adRail{display:none}
+.railAnchor{display:none}
 @media(min-width:1200px){
   .directoryLayout{max-width:1840px;--results-width:min(1072px,74%);--rail-gap:16px}
   .directoryLayout>.adSlotWide{max-width:1424px;margin-inline:auto}
   .directoryLayout>.container>:not(.resultsLayout):not(#moreResults){width:var(--results-width);margin-inline:auto}
   .resultsLayout{display:grid;grid-template-columns:minmax(0,1fr) var(--results-width) minmax(0,1fr);gap:var(--rail-gap);align-items:start}
   .resultsLayout>.cards{grid-column:2;grid-row:1;min-width:0}
-  .adRail{display:flex;grid-row:1;position:sticky;top:16px;min-height:clamp(320px,54vh,520px);margin:0}
+  .railAnchor{display:block;grid-row:1;--rail-height:min(54vh,520px);min-height:var(--rail-height)}
+  .adRail{display:flex;min-height:var(--rail-height);margin:0}
+  .railsPinned .adRail{position:fixed;top:16px;left:var(--rail-left);width:var(--rail-width);z-index:2}
   .railStart{grid-column:1}.railEnd{grid-column:3}
 }
 </style>
@@ -48,9 +50,9 @@
 <button type="button" id="clearFilters" hidden data-ar="مسح الفلاتر" data-en="Clear filters">مسح الفلاتر</button></div>
 <div class="heading"><strong id="count">تحميل بيانات الدليل...</strong><p id="resultHint">تظهر في كل نتيجة نوع المنشأة، عنوانها، ساعات العمل، وسائل التواصل، ورابط موقعها على خرائط Google.</p></div>
 <div class="resultsLayout">
-<aside class="adSlot adRail railStart" id="adFeature" aria-label="مساحة تجارية مستقبلية"><div><strong id="adFeatureTitle">مساحة تجارية مستقبلية</strong><small id="adFeatureHint">مساحة مهيأة لعروض أو خدمات مميزة</small></div></aside>
+<div class="railAnchor railStart"><aside class="adSlot adRail" id="adFeature" aria-label="مساحة تجارية مستقبلية"><div><strong id="adFeatureTitle">مساحة تجارية مستقبلية</strong><small id="adFeatureHint">مساحة مهيأة لعروض أو خدمات مميزة</small></div></aside></div>
 <section id="results" class="cards" aria-live="polite"></section>
-<aside class="adSlot adRail railEnd"><strong data-ar="مساحة إعلانية" data-en="Advertising space">مساحة إعلانية</strong></aside>
+<div class="railAnchor railEnd"><aside class="adSlot adRail"><strong data-ar="مساحة إعلانية" data-en="Advertising space">مساحة إعلانية</strong></aside></div>
 </div>
 <button type="button" id="moreResults" hidden data-ar="عرض المزيد" data-en="Show more">عرض المزيد</button>
 <details class="suggestBox"><summary id="suggestSummary">أضف منشأة أو عدّل بيانات منشأة موجودة</summary>
@@ -247,5 +249,27 @@ el('clearFilters').onclick=()=>{
 el('suggestImageUrl').addEventListener('input',updatePhotoPreview);
 el('suggestImageFile').addEventListener('change',updatePhotoPreview);
 el('languageToggle').addEventListener('click',()=>{language=language==='ar'?'en':'ar';applyLanguage();});
+const resultsLayout=document.querySelector('.resultsLayout');
+const railAnchors=[...resultsLayout.querySelectorAll('.railAnchor')];
+const desktopRails=window.matchMedia('(min-width:1200px)');
+function positionAds(){
+  const pinned=desktopRails.matches && resultsLayout.getBoundingClientRect().top<=16;
+  if(pinned){
+    const bounds=railAnchors.map(anchor=>anchor.getBoundingClientRect());
+    railAnchors.forEach((anchor,i)=>{
+      anchor.style.setProperty('--rail-left',bounds[i].left+'px');
+      anchor.style.setProperty('--rail-width',bounds[i].width+'px');
+    });
+  }
+  resultsLayout.classList.toggle('railsPinned',pinned);
+}
+let railFrame=0;
+function scheduleAds(){
+  if(!railFrame)railFrame=requestAnimationFrame(()=>{railFrame=0;positionAds();});
+}
+window.addEventListener('scroll',scheduleAds,{passive:true});
+window.addEventListener('resize',scheduleAds);
+new ResizeObserver(scheduleAds).observe(document.body);
+window.addEventListener('pageshow',scheduleAds);
 applyLanguage();init();
 </script></body></html>
