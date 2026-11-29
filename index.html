@@ -19,10 +19,12 @@
 .directoryLayout>.adSlotWide{margin:0 0 16px;background:#f6faf7}
 .adRail{display:none}
 @media(min-width:1200px){
-  .directoryLayout{max-width:1460px;display:grid;grid-template-columns:minmax(128px,160px) minmax(0,1fr) minmax(128px,160px);gap:16px;align-items:start}
-  .directoryLayout>.adSlotWide{grid-column:1/-1;grid-row:1;margin:0}
-  .directoryLayout>.container{grid-column:2;grid-row:2}
-  .adRail{display:flex;grid-row:2;position:sticky;top:16px;min-height:240px;margin:0}
+  .directoryLayout{max-width:1840px;--results-width:min(1072px,74%);--rail-gap:16px}
+  .directoryLayout>.adSlotWide{max-width:1424px;margin-inline:auto}
+  .directoryLayout>.container>:not(.resultsLayout):not(#moreResults){width:var(--results-width);margin-inline:auto}
+  .resultsLayout{display:grid;grid-template-columns:minmax(0,1fr) var(--results-width) minmax(0,1fr);gap:var(--rail-gap);align-items:start}
+  .resultsLayout>.cards{grid-column:2;grid-row:1;min-width:0}
+  .adRail{display:flex;grid-row:1;position:sticky;top:16px;min-height:clamp(320px,54vh,520px);margin:0}
   .railStart{grid-column:1}.railEnd{grid-column:3}
 }
 </style>
@@ -32,7 +34,6 @@
 <div class="hero"><img src="/assets/approved-sudan-logo.webp?v=20261128" alt="دليل السودان الشامل — شعار علم السودان المعتمد" width="280" height="280" loading="eager" decoding="async" style="display:block;width:min(65vw,280px);height:auto;margin:0 auto 20px;border-radius:25px;box-shadow:0 14px 38px rgba(0,0,0,.18)"><h1 id="heroTitle">كل السودان في دليل واحد</h1><p id="heroText">ابحث مجانًا عن الشركات والمحلات والمستشفيات والمدارس والمطاعم والخدمات في كل ولايات السودان</p></div></header>
 <div class="directoryLayout">
 <aside class="adSlot adSlotWide" id="adBanner" aria-label="مساحة إعلانية مستقبلية"><div><strong id="adBannerTitle">مساحة إعلانية مستقبلية</strong><small id="adBannerHint">مكان مهيأ للإعلانات والشراكات التجارية</small></div></aside>
-<aside class="adSlot adRail railStart" id="adFeature" aria-label="مساحة تجارية مستقبلية"><div><strong id="adFeatureTitle">مساحة تجارية مستقبلية</strong><small id="adFeatureHint">مساحة مهيأة لعروض أو خدمات مميزة</small></div></aside>
 <main class="container">
 <section class="filters" aria-label="البحث والتصفية">
 <input type="search" id="query" placeholder="ابحث عن نشاط أو مكان أو مدينة..." aria-label="بحث" data-en-placeholder="Search for a business, place, or city..." data-en-aria="Search">
@@ -46,7 +47,11 @@
 <label><input type="checkbox" id="withWebsite"><span data-ar="لها موقع إلكتروني" data-en="Has a website">لها موقع إلكتروني</span></label>
 <button type="button" id="clearFilters" hidden data-ar="مسح الفلاتر" data-en="Clear filters">مسح الفلاتر</button></div>
 <div class="heading"><strong id="count">تحميل بيانات الدليل...</strong><p id="resultHint">تظهر في كل نتيجة نوع المنشأة، عنوانها، ساعات العمل، وسائل التواصل، ورابط موقعها على خرائط Google.</p></div>
+<div class="resultsLayout">
+<aside class="adSlot adRail railStart" id="adFeature" aria-label="مساحة تجارية مستقبلية"><div><strong id="adFeatureTitle">مساحة تجارية مستقبلية</strong><small id="adFeatureHint">مساحة مهيأة لعروض أو خدمات مميزة</small></div></aside>
 <section id="results" class="cards" aria-live="polite"></section>
+<aside class="adSlot adRail railEnd"><strong data-ar="مساحة إعلانية" data-en="Advertising space">مساحة إعلانية</strong></aside>
+</div>
 <button type="button" id="moreResults" hidden data-ar="عرض المزيد" data-en="Show more">عرض المزيد</button>
 <details class="suggestBox"><summary id="suggestSummary">أضف منشأة أو عدّل بيانات منشأة موجودة</summary>
 <form id="suggestForm">
@@ -82,7 +87,6 @@
 </form></details>
 <div class="notice" id="reviewNotice">يمكن إرسال التفاصيل الناقصة من نموذج الإضافة أو التحديث. لن تظهر التغييرات في الدليل حتى تُراجع.</div>
 </main>
-<aside class="adSlot adRail railEnd"><strong data-ar="مساحة إعلانية" data-en="Advertising space">مساحة إعلانية</strong></aside>
 </div>
 <footer>© <span id="year"></span> <span id="footerText">دليل السودان الشامل | بصمة النوابغ</span> · <a id="reviewerLink" href="./login.html">مراجعة المقترحات</a></footer>
 <script>
