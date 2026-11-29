@@ -47,3 +47,31 @@ assets/listings/sudan-university.webp
 مسجد جامعة السودان.jpg
 Emadh Mufadal · 2022 · CC BY-SA 4.0 · https://creativecommons.org/licenses/by-sa/4.0/ · WebP resize
 https://commons.wikimedia.org/wiki/File:%D9%85%D8%B3%D8%AC%D8%AF_%D8%AC%D8%A7%D9%85%D8%B9%D8%A9_%D8%A7%D9%84%D8%B3%D9%88%D8%AF%D8%A7%D9%86.jpg
+
+comboni-khartoum.webp
+مبنى كلية كمبوني بالخرطوم، 2016 · Quodvultdeus · CC BY-SA 4.0 · https://creativecommons.org/licenses/by-sa/4.0/ · WebP resize
+https://commons.wikimedia.org/wiki/File:Comboni_College_Khartoum.jpg
+
+el-fasher-airfield-2016.webp
+صورة أقمار صناعية أرشيفية للمطار، 2016 · EOxCloudless by EOX IT Services GmbH · Contains modified Copernicus Sentinel data 2016 · CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/ · cropped mosaic
+https://cloudless.eox.at/
+
+dilling-airfield-2016.webp
+صورة أقمار صناعية أرشيفية للمطار، 2016 · EOxCloudless by EOX IT Services GmbH · Contains modified Copernicus Sentinel data 2016 · CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/ · cropped mosaic
+https://cloudless.eox.at/
+
+kadugli-airfield-2016.webp
+صورة أقمار صناعية أرشيفية للمطار، 2016 · EOxCloudless by EOX IT Services GmbH · Contains modified Copernicus Sentinel data 2016 · CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/ · cropped mosaic
+https://cloudless.eox.at/
+
+el-daein-airfield-2016.webp
+صورة أقمار صناعية أرشيفية للمطار، 2016 · EOxCloudless by EOX IT Services GmbH · Contains modified Copernicus Sentinel data 2016 · CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/ · cropped mosaic
+https://cloudless.eox.at/
+
+sultan-taj-eldin-airfield-2016.webp
+صورة أقمار صناعية أرشيفية للمطار، 2016 · EOxCloudless by EOX IT Services GmbH · Contains modified Copernicus Sentinel data 2016 · CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/ · cropped mosaic
+https://cloudless.eox.at/
+
+zalingei-airfield-2016.webp
+صورة أقمار صناعية أرشيفية للمطار، 2016 · EOxCloudless by EOX IT Services GmbH · Contains modified Copernicus Sentinel data 2016 · CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/ · cropped mosaic
+https://cloudless.eox.at/
