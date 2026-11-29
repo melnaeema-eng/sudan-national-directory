@@ -28,6 +28,7 @@
 <label><input type="checkbox" id="withMap"><span data-ar="لها موقع على الخريطة" data-en="Has map location">لها موقع على الخريطة</span></label>
 <label><input type="checkbox" id="withPhoto"><span data-ar="لها صورة" data-en="Has a photo">لها صورة</span></label>
 <label><input type="checkbox" id="withHours"><span data-ar="لها ساعات عمل معلنة" data-en="Has listed hours">لها ساعات عمل معلنة</span></label>
+<label><input type="checkbox" id="withWebsite"><span data-ar="لها موقع إلكتروني" data-en="Has a website">لها موقع إلكتروني</span></label>
 <button type="button" id="clearFilters" hidden data-ar="مسح الفلاتر" data-en="Clear filters">مسح الفلاتر</button></div>
 <div class="heading"><strong id="count">تحميل بيانات الدليل...</strong><p id="resultHint">تظهر في كل نتيجة نوع المنشأة، عنوانها، ساعات العمل، وسائل التواصل، ورابط موقعها على خرائط Google.</p></div>
 <section id="results" class="cards" aria-live="polite"></section>
@@ -120,6 +121,11 @@ function normalizeSearch(value){
 function hasCoordinates(x){
   return [x.latitude,x.longitude].every(v=>v!=null && String(v).trim()!=='' && Number.isFinite(Number(v))) && Math.abs(x.latitude)<=90 && Math.abs(x.longitude)<=180;
 }
+function listingWebsite(x){
+  const address=String(x.website_url??'').trim();
+  if(/^(?:[a-z0-9-]+\.)+[a-z]{2,}(?:[/?#]|$)/i.test(address))return url('https://'+address);
+  return url(address);
+}
 function listingPhoto(x){
   const src=url(x.image_url);
   return src?.startsWith('https://') ? src : null;
@@ -129,13 +135,15 @@ const words=normalizeSearch(el('query').value).trim().split(/\s+/).filter(Boolea
 const cat=el('category').value,st=el('state').value;
 const contact=el('withContact').checked,map=el('withMap').checked;
 const photo=el('withPhoto').checked,hours=el('withHours').checked;
-el('clearFilters').hidden=!(words.length||cat||st||contact||map||photo||hours);
+const withWebsite=el('withWebsite').checked;
+el('clearFilters').hidden=!(words.length||cat||st||contact||map||photo||hours||withWebsite);
 const rows=listings.filter(x=>{
   if(cat && String(x.category_id)!==cat || st && x.state_ar!==st)return false;
   if(contact && !(x.phone_public||x.whatsapp_public))return false;
   if(map && !(url(x.map_url)||hasCoordinates(x)))return false;
   if(photo && !listingPhoto(x))return false;
   if(hours && !x.working_hours?.trim())return false;
+  if(withWebsite && !listingWebsite(x))return false;
   if(!words.length)return true;
   const category=categories.find(c=>c.id===x.category_id);
   const searchable=normalizeSearch([x.name_ar,englishListingName(x),x.facility_type_ar,category?.name_ar,category?.name_en,x.state_ar,states.find(s=>s[0]===x.state_ar)?.[1],x.city_ar,x.locality_ar,x.locality_en,englishLocality(x.locality_ar),x.district_ar,x.description_ar,x.street_ar,x.address_ar].filter(Boolean).join(' '));
@@ -160,7 +168,7 @@ const whatsapp=whatsappNumber?'<a class="contactLink" href="https://wa.me/'+enco
 const image=listingPhoto(x);
 const imageSource=url(x.image_source_url);
 const photoMarkup=image?'<img class="listingPhoto" src="'+escapeHTML(image)+'" alt="'+escapeHTML(language==='en'?englishListingName(x):x.name_ar)+'" loading="lazy" onerror="this.hidden=true">'+((x.image_credit||imageSource)?'<div class="photoCredit">'+(x.image_credit?escapeHTML(x.image_credit):'')+(imageSource?' · <a href="'+escapeHTML(imageSource)+'" target="_blank" rel="noopener noreferrer">'+tr('photoSource')+'</a>':'')+'</div>':''):'';
-const website=url(x.website_url);
+const website=listingWebsite(x);
 const coords=hasCoordinates(x);
 const googleMap=url(x.map_url)||(coords?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(x.latitude+','+x.longitude):null);
 return '<article class="card">'+photoMarkup+'<span class="tag">'+escapeHTML((category?.icon||'📍')+' '+(language==='en'?(category?.name_en||category?.name_ar):(category?.name_ar||'نشاط')))+'</span><h2>'+escapeHTML(language==='en'?englishListingName(x):x.name_ar)+'</h2>'+(facilityType?'<div class="sub"><strong>'+tr('facility')+'</strong> '+escapeHTML(facilityType)+'</div>':'')+'<div class="sub">'+escapeHTML(addr||tr('unknownAddress'))+'</div>'+'<div class="links">'+phone+whatsapp+(website?'<a href="'+escapeHTML(website)+'" rel="noopener noreferrer" target="_blank">'+tr('website')+'</a>':'')+(googleMap?'<a href="'+escapeHTML(googleMap)+'" target="_blank" rel="noopener noreferrer">'+tr('map')+'</a>':'')+'</div>'+hours+statusLine+sourceLine+checkedLine+(image?'':'<button type="button" class="addPhotoAction" data-photo-listing="'+escapeHTML(x.id)+'">'+escapeHTML(tr('photoAdd'))+'</button>')+'</article>'
@@ -212,10 +220,10 @@ function resetPage(){visibleLimit=24;render();}
 el('moreResults').onclick=()=>{visibleLimit+=24;render();};
 el('clearFilters').onclick=()=>{
   for(const id of ['query','category','state'])el(id).value='';
-  for(const id of ['withContact','withMap','withPhoto','withHours'])el(id).checked=false;
+  for(const id of ['withContact','withMap','withPhoto','withHours','withWebsite'])el(id).checked=false;
   resetPage();
 };
-['query','category','state','withContact','withMap','withPhoto','withHours'].forEach(id=>el(id).addEventListener(id==='query'?'input':'change',resetPage));
+['query','category','state','withContact','withMap','withPhoto','withHours','withWebsite'].forEach(id=>el(id).addEventListener(id==='query'?'input':'change',resetPage));
 el('suggestImageUrl').addEventListener('input',updatePhotoPreview);
 el('suggestImageFile').addEventListener('change',updatePhotoPreview);
 el('languageToggle').addEventListener('click',()=>{language=language==='ar'?'en':'ar';applyLanguage();});
