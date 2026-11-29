@@ -13,11 +13,26 @@
 #moreResults{display:block;margin:18px auto}button[hidden]{display:none!important}
 .card .addPhotoAction{font-size:14px;margin-top:12px}.card .links:empty{display:none}
 @media(max-width:600px){nav{flex-wrap:wrap}nav>span{display:none}.hero p{margin:0}.filters{padding:12px}}
+
+.directoryLayout{position:relative;width:100%;max-width:1120px;margin:-38px auto 30px;padding:0 18px}
+.directoryLayout>.container{min-width:0;max-width:none;margin:0;padding:0}
+.directoryLayout>.adSlotWide{margin:0 0 16px;background:#f6faf7}
+.adRail{display:none}
+@media(min-width:1200px){
+  .directoryLayout{max-width:1460px;display:grid;grid-template-columns:minmax(128px,160px) minmax(0,1fr) minmax(128px,160px);gap:16px;align-items:start}
+  .directoryLayout>.adSlotWide{grid-column:1/-1;grid-row:1;margin:0}
+  .directoryLayout>.container{grid-column:2;grid-row:2}
+  .adRail{display:flex;grid-row:2;position:sticky;top:16px;min-height:240px;margin:0}
+  .railStart{grid-column:1}.railEnd{grid-column:3}
+}
 </style>
 </head>
 <body>
 <header><nav><strong id="brand">🇸🇩 دليل السودان الشامل</strong><span>Sudan National Directory</span><a id="adminLink" href="./admin.html" style="color:white;text-decoration:none;border:1px solid #ffffff99;border-radius:10px;padding:8px 12px;font-size:14px">إدارة الدليل</a><button id="languageToggle" type="button" style="border:1px solid #ffffff99;border-radius:10px;background:transparent;color:white;padding:9px 14px;font:inherit;cursor:pointer">English</button></nav>
 <div class="hero"><img src="/assets/approved-sudan-logo.webp?v=20261128" alt="دليل السودان الشامل — شعار علم السودان المعتمد" width="280" height="280" loading="eager" decoding="async" style="display:block;width:min(65vw,280px);height:auto;margin:0 auto 20px;border-radius:25px;box-shadow:0 14px 38px rgba(0,0,0,.18)"><h1 id="heroTitle">كل السودان في دليل واحد</h1><p id="heroText">ابحث مجانًا عن الشركات والمحلات والمستشفيات والمدارس والمطاعم والخدمات في كل ولايات السودان</p></div></header>
+<div class="directoryLayout">
+<aside class="adSlot adSlotWide" id="adBanner" aria-label="مساحة إعلانية مستقبلية"><div><strong id="adBannerTitle">مساحة إعلانية مستقبلية</strong><small id="adBannerHint">مكان مهيأ للإعلانات والشراكات التجارية</small></div></aside>
+<aside class="adSlot adRail railStart" id="adFeature" aria-label="مساحة تجارية مستقبلية"><div><strong id="adFeatureTitle">مساحة تجارية مستقبلية</strong><small id="adFeatureHint">مساحة مهيأة لعروض أو خدمات مميزة</small></div></aside>
 <main class="container">
 <section class="filters" aria-label="البحث والتصفية">
 <input type="search" id="query" placeholder="ابحث عن نشاط أو مكان أو مدينة..." aria-label="بحث" data-en-placeholder="Search for a business, place, or city..." data-en-aria="Search">
@@ -33,8 +48,6 @@
 <div class="heading"><strong id="count">تحميل بيانات الدليل...</strong><p id="resultHint">تظهر في كل نتيجة نوع المنشأة، عنوانها، ساعات العمل، وسائل التواصل، ورابط موقعها على خرائط Google.</p></div>
 <section id="results" class="cards" aria-live="polite"></section>
 <button type="button" id="moreResults" hidden data-ar="عرض المزيد" data-en="Show more">عرض المزيد</button>
-<aside class="adSlot adSlotWide" id="adBanner" aria-label="مساحة إعلانية مستقبلية"><div><strong id="adBannerTitle">مساحة إعلانية مستقبلية</strong><small id="adBannerHint">مكان مهيأ للإعلانات والشراكات التجارية</small></div></aside>
-<aside class="adSlot adSlotFeature" id="adFeature" aria-label="مساحة تجارية مستقبلية"><div><strong id="adFeatureTitle">مساحة تجارية مستقبلية</strong><small id="adFeatureHint">مساحة مهيأة لعروض أو خدمات مميزة</small></div></aside>
 <details class="suggestBox"><summary id="suggestSummary">أضف منشأة أو عدّل بيانات منشأة موجودة</summary>
 <form id="suggestForm">
 <div class="suggestGrid">
@@ -68,7 +81,10 @@
 <p id="suggestNotice" class="suggestNotice" aria-live="polite" id="suggestNotice">تصل التحديثات للمراجعة قبل إضافتها إلى الدليل.</p>
 </form></details>
 <div class="notice" id="reviewNotice">يمكن إرسال التفاصيل الناقصة من نموذج الإضافة أو التحديث. لن تظهر التغييرات في الدليل حتى تُراجع.</div>
-</main><footer>© <span id="year"></span> <span id="footerText">دليل السودان الشامل | بصمة النوابغ</span> · <a id="reviewerLink" href="./login.html">مراجعة المقترحات</a></footer>
+</main>
+<aside class="adSlot adRail railEnd"><strong data-ar="مساحة إعلانية" data-en="Advertising space">مساحة إعلانية</strong></aside>
+</div>
+<footer>© <span id="year"></span> <span id="footerText">دليل السودان الشامل | بصمة النوابغ</span> · <a id="reviewerLink" href="./login.html">مراجعة المقترحات</a></footer>
 <script>
 const BASE='https://ajcioetohfbrgaihbncv.supabase.co/rest/v1/';
 const KEY='sb_publishable_Zs8iWbXjSnK6Q91SUq6R-A_-gpl0nBt';
