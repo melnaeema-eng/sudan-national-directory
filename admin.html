@@ -34,6 +34,16 @@ h1{font-size:clamp(26px,4vw,38px);margin:18px 0 6px}.title p{margin:0;color:#e1f
 <header><div class="top"><a class="brand" href="./">🇸🇩 دليل السودان الشامل</a><div class="actions"><button class="btn outline" id="langBtn" type="button">English</button><button class="btn light hidden" id="signOut" type="button">تسجيل الخروج</button></div></div><div class="title" style="max-width:1050px;margin:22px auto 0;padding:0 16px"><h1 id="pageTitle">لوحة إدارة الدليل</h1><p id="subtitle">الجمهور يرسل البيانات؛ يمكنك تعديلها هنا ثم اعتمادها لتظهر للعامة.</p></div></header>
 <main>
 <section id="queuePanel" class="hidden">
+<section class="card" style="margin-bottom:24px">
+<h2 id="manageTitle">إدارة المنشآت</h2>
+<form id="manageForm" class="toolbar">
+<input class="queueSearch" id="manageTerm" type="search" placeholder="اسم المنشأة أو المدينة">
+<select id="manageScope" aria-label="حالة النشر"><option value="published">المنشورة</option><option value="withdrawn">المسحوبة</option></select>
+<button class="btn" id="manageFind">بحث</button>
+</form>
+<div id="manageMessage" role="status"></div>
+<div id="manageRows"></div><button class="btn" id="manageMore" type="button" hidden>عرض المزيد</button>
+</section>
 <div class="toolbar"><h2 id="queueTitle">الاقتراحات بانتظار المراجعة</h2><span class="count" id="queueCount"></span><button class="btn refreshQueueBtn" id="refreshQueue" type="button">تحديث القائمة</button></div>
 <div class="queueSearchWrap"><input id="queueSearch" class="queueSearch" type="search" placeholder="ابحث بالاسم أو المدينة أو المجال أو الهاتف..." aria-label="بحث في مقترحات الاعتماد"></div>
 <div id="pageMessage" aria-live="polite"></div>
@@ -57,7 +67,7 @@ const tr=k=>t[lang][k]||k;
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function safeUrl(v){try{const u=new URL(v);return ["https:","http:"].includes(u.protocol)?u.href:"";}catch{return "";}}
 function textLink(label,url){const u=safeUrl(url);return u?'<a href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+'</a>':"";}
-function applyLang(){document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";el("langBtn").textContent=lang==="ar"?"English":"العربية";el("pageTitle").textContent=lang==="ar"?"لوحة إدارة الدليل":"Directory admin";el("subtitle").textContent=lang==="ar"?"راجع المقترحات، عدّلها، ثم اعتمدها لنشرها للعامة.":"Review, edit, and approve suggestions to publish them.";el("queueTitle").textContent=tr("queue");el("refreshQueue").textContent=tr("refreshQueue");el("queueSearch").placeholder=tr("searchReview");el("queueSearch").setAttribute("aria-label",tr("searchReview"));el("signOut").textContent=tr("logout");renderQueue();}
+function applyLang(){manageLabels();document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";el("langBtn").textContent=lang==="ar"?"English":"العربية";el("pageTitle").textContent=lang==="ar"?"لوحة إدارة الدليل":"Directory admin";el("subtitle").textContent=lang==="ar"?"راجع المقترحات، عدّلها، ثم اعتمدها لنشرها للعامة.":"Review, edit, and approve suggestions to publish them.";el("queueTitle").textContent=tr("queue");el("refreshQueue").textContent=tr("refreshQueue");el("queueSearch").placeholder=tr("searchReview");el("queueSearch").setAttribute("aria-label",tr("searchReview"));el("signOut").textContent=tr("logout");renderQueue();}
 el("langBtn").addEventListener("click",()=>{lang=lang==="ar"?"en":"ar";applyLang();});
 el("year").textContent=new Date().getFullYear();
 el("queueSearch").addEventListener("input",renderQueue);
@@ -71,7 +81,7 @@ setInterval(()=>{if(signedUser&&!document.hidden)loadQueue(true);},60000);
 
 el("signOut").addEventListener("click",async()=>{await sb.auth.signOut();location.replace("./login.html");});
 sb.auth.onAuthStateChange((_event,session)=>{if(!session?.user){signedUser=null;location.replace("./login.html");return;}setTimeout(()=>enterReviewer(session.user),0);});
-async function enterReviewer(user){if(signedUser===user.id)return;signedUser=user.id;const {data,error}=await sb.from("sd_directory_admins").select("user_id").eq("user_id",user.id).maybeSingle();if(error||!data){signedUser=null;await sb.auth.signOut();location.replace("./login.html?error=unauthorized");return;}el("queuePanel").classList.remove("hidden");el("signOut").classList.remove("hidden");showMessage(tr("loading"));await loadQueue();}
+async function enterReviewer(user){if(signedUser===user.id)return;signedUser=user.id;const {data,error}=await sb.from("sd_directory_admins").select("user_id").eq("user_id",user.id).maybeSingle();if(error||!data){signedUser=null;await sb.auth.signOut();location.replace("./login.html?error=unauthorized");return;}el("queuePanel").classList.remove("hidden");el("signOut").classList.remove("hidden");showMessage(tr("loading"));searchManaged();await loadQueue();}
 function showMessage(message,kind=""){el("pageMessage").className=kind?"message "+kind:"";el("pageMessage").textContent=message;}
 async function loadQueue(silent=false){const {data:cats,error:catsError}=await sb.from("sd_categories").select("*");if(catsError){if(!silent)showMessage(tr("error"),"error");return false;}let rows=[],cursor=null;while(true){let q=sb.from("sd_listing_suggestions").select("*").eq("status","pending").order("id",{ascending:false}).limit(500);if(cursor!==null)q=q.lt("id",cursor);const {data,error}=await q;if(error){if(!silent)showMessage(tr("error"),"error");return false;}const page=data||[];rows.push(...page);if(page.length<500)break;cursor=page[page.length-1].id;}categories=new Map((cats||[]).map(c=>[String(c.id),c]));queueRows=rows;el("queueCount").textContent=queueRows.length+" "+tr("count");if(!silent)showMessage("");renderQueue();return true;}
 async function refreshQueue(){const button=el("refreshQueue");button.disabled=true;showMessage(tr("refreshing"));const ok=await loadQueue(true);button.disabled=false;showMessage(ok?tr("refreshed"):tr("error"),ok?"success":"error");}
@@ -86,6 +96,59 @@ async function uploadAdminPhoto(card,fields){const mode=card.querySelector(".ima
 function collectEditFields(card){const fields={};card.querySelectorAll(".editField").forEach(input=>{fields[input.dataset.edit]=input.type==="checkbox"?input.checked:input.value.trim();});return fields;}
 async function saveEdits(card,button){const fields=collectEditFields(card);if(fields.name_ar.length<2||!fields.category_id||!fields.state_ar){showMessage(lang==="en"?"Arabic name, directory, and state are required.":"الاسم العربي والدليل والولاية مطلوبة.","error");return;}button.disabled=true;showMessage(tr("working"));if(!await uploadAdminPhoto(card,fields)){button.disabled=false;return;}const {error}=await sb.rpc("sd_update_listing_suggestion",{p_suggestion_id:Number(card.dataset.id),p_fields:fields});button.disabled=false;if(error){showMessage(tr("error")+" "+error.message,"error");return;}await loadQueue();showMessage(tr("saved"),"success");}
 async function review(card,decision){const id=Number(card.dataset.id),checked=card.querySelector(".sourceChecked").checked,op=card.querySelector(".operation").value,note=card.querySelector(".reviewNote").value.trim();if(decision==="approve"&&!checked){showMessage(tr("sourceRequired"),"error");card.querySelector(".sourceChecked").focus();return;}const fields=decision==="approve"?collectEditFields(card):null;if(decision==="approve"&&(!fields.name_ar||fields.name_ar.length<2||!fields.category_id||!fields.state_ar)){showMessage(lang==="en"?"Arabic name, directory, and state are required.":"الاسم العربي والدليل والولاية مطلوبة.","error");return;}if(decision==="approve"&&!safeUrl(fields.source_url)&&note.length===0){showMessage(tr("sourceNone"),"error");card.querySelector(".reviewNote").focus();return;}const buttons=card.querySelectorAll("button");buttons.forEach(b=>b.disabled=true);showMessage(tr("working"));if(fields){if(!await uploadAdminPhoto(card,fields)){buttons.forEach(b=>b.disabled=false);return;}const edited=await sb.rpc("sd_update_listing_suggestion",{p_suggestion_id:id,p_fields:fields});if(edited.error){buttons.forEach(b=>b.disabled=false);showMessage(tr("error")+" "+edited.error.message,"error");return;}}const {error}=await sb.rpc("sd_review_listing_suggestion",{p_suggestion_id:id,p_decision:decision,p_source_checked:checked,p_operating_status:op,p_review_note:note||null});buttons.forEach(b=>b.disabled=false);if(error){showMessage(tr("error")+" "+error.message,"error");return;}editingIds.delete(id);queueRows=queueRows.filter(x=>Number(x.id)!==id);renderQueue();const refreshed=await loadQueue();if(refreshed)showMessage(tr(decision==="approve"?"approved":"rejected"),"success");}
+
+let manageVersion=0, manageCursor=0, manageTimer;
+const manageText=(ar,en)=>lang==="ar"?ar:en;
+function manageLabels(){
+ el("manageTitle").textContent=manageText("إدارة المنشآت","Manage listings");
+ el("manageTerm").placeholder=manageText("اسم المنشأة أو المدينة","Listing name or city");
+ el("manageTerm").setAttribute("aria-label",el("manageTerm").placeholder);
+ el("manageScope").setAttribute("aria-label",manageText("حالة النشر","Publication status"));
+ el("manageScope").options[0].text=manageText("المنشورة","Published");
+ el("manageScope").options[1].text=manageText("المسحوبة","Withdrawn");
+ el("manageFind").textContent=manageText("بحث","Search");
+ el("manageMore").textContent=manageText("عرض المزيد","Show more");
+ if(signedUser) searchManaged();
+}
+async function searchManaged(more=false){
+ clearTimeout(manageTimer);
+ const version=++manageVersion, withdrawn=el("manageScope").value==="withdrawn";
+ if(!more){manageCursor=0;el("manageRows").replaceChildren();}
+ el("manageMore").hidden=true;
+ const msg=el("manageMessage");
+ msg.textContent=manageText("جارٍ البحث…","Searching…");
+ const {data,error}=await sb.rpc("sd_manage_search",{p_term:el("manageTerm").value,p_withdrawn:withdrawn,p_after:manageCursor});
+ if(version!==manageVersion)return;
+ if(error){msg.textContent=manageText("تعذر تحميل المنشآت. أعد البحث.","Could not load listings. Search again.");return;}
+ msg.textContent=data.length?"":manageText("لا توجد منشآت مطابقة.","No matching listings.");
+ for(const row of data.slice(0,30)){
+  const item=document.createElement("article"),title=document.createElement("strong"),place=document.createElement("p");
+  item.className="card";title.textContent=(lang==="en"&&row.name_en)||row.name_ar;
+  place.textContent=[row.state_ar,row.locality_ar,row.address_ar].filter(Boolean).join(" · ");
+  item.append(title,place);
+  for(const action of [withdrawn?"restore":"withdraw","delete"]){
+   const button=document.createElement("button");
+   button.type="button";button.className="btn "+(action==="delete"?"reject":"refreshQueueBtn");
+   button.textContent=action==="delete"?manageText("حذف نهائي","Delete permanently"):withdrawn?manageText("إعادة نشر","Republish"):manageText("سحب من النشر","Withdraw");
+   button.onclick=async()=>{
+    const warning=action==="delete"?manageText("سيُحذف السجل نهائيًا. هل تريد المتابعة؟","This permanently deletes the listing. Continue?"):button.textContent+"؟";
+    if(!window.confirm([title.textContent,place.textContent,warning].join("\n")))return;
+    item.querySelectorAll("button").forEach(b=>b.disabled=true);
+    const result=await sb.rpc("sd_manage_listing",{p_id:row.id,p_action:action,p_expected:row.updated_at,p_withdrawn:withdrawn});
+    if(result.error){item.querySelectorAll("button").forEach(b=>b.disabled=false);msg.textContent=manageText("تعذر تنفيذ العملية. حدّث نتائج البحث ثم حاول مجددًا.","Action failed. Refresh the search results and retry.");return;}
+    item.remove();msg.textContent=title.textContent+" — "+manageText("تم تنفيذ العملية","Action completed");
+   };
+   item.append(button);
+  }
+  el("manageRows").append(item);manageCursor=row.id;
+ }
+ el("manageMore").hidden=data.length<=30;
+}
+el("manageForm").onsubmit=e=>{e.preventDefault();searchManaged();};
+el("manageTerm").oninput=()=>{++manageVersion;el("manageRows").replaceChildren();el("manageMore").hidden=true;clearTimeout(manageTimer);manageTimer=setTimeout(()=>searchManaged(),300);};
+el("manageScope").onchange=()=>searchManaged();
+el("manageMore").onclick=()=>searchManaged(true);
+
 (async()=>{const {data}=await sb.auth.getSession();applyLang();if(!data.session?.user){location.replace("./login.html");return;}await enterReviewer(data.session.user);})();
 </script>
 </body>
