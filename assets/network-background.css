@@ -10,7 +10,12 @@ body:has(> main.login) > .basmat-network-background {
   background: radial-gradient(ellipse at 84% 25%, #236b65 0%, transparent 60%),
               linear-gradient(140deg, #103b3c, #155b52 65%, #123e40);
 }
+/* The hero owns a second canvas so the opaque green header cannot hide it. */
+header > .basmat-network-hero {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  display: block; z-index: -1; pointer-events: none;
+}
 @media print {
-  body > .basmat-network-background { display: none !important; }
+  body > .basmat-network-background, header > .basmat-network-hero { display: none !important; }
   body { isolation: auto; min-height: 0; }
 }
