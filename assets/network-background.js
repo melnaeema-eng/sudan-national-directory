@@ -12,7 +12,7 @@
 
   function start(canvas) {
     const isHero = canvas.classList.contains('basmat-network-hero')
-    const color = isHero ? '255, 255, 255' : '57, 151, 133'
+    const color = isHero ? '32, 129, 102' : '57, 151, 133'
     const context = canvas.getContext('2d')
     if (!context) return
 
@@ -32,14 +32,14 @@
           const b = points[j]
           const distance = Math.hypot(a.x - b.x, a.y - b.y)
           if (distance >= reach) continue
-          context.strokeStyle = `rgba(${color}, ${(isHero ? 0.55 : 0.4) * (1 - distance / reach)})`
+          context.strokeStyle = `rgba(${color}, ${(isHero ? 0.38 : 0.4) * (1 - distance / reach)})`
           context.lineWidth = isHero ? 1 : 0.85
           context.beginPath()
           context.moveTo(a.x, a.y)
           context.lineTo(b.x, b.y)
           context.stroke()
         }
-        context.fillStyle = `rgba(${color}, ${isHero ? 0.78 : 0.58})`
+        context.fillStyle = `rgba(${color}, ${isHero ? 0.53 : 0.58})`
         context.beginPath()
         context.arc(a.x, a.y, a.radius, 0, Math.PI * 2)
         context.fill()
@@ -53,7 +53,7 @@
       canvas.width = Math.max(1, Math.round(width * ratio))
       canvas.height = Math.max(1, Math.round(height * ratio))
       context.setTransform(ratio, 0, 0, ratio, 0, 0)
-      const count = Math.max(14, Math.min(64, Math.round(width * height / (isHero ? 17000 : 27000))))
+      const count = Math.max(14, Math.min(64, Math.round(width * height / (isHero ? 23000 : 27000))))
       points = Array.from({ length: count }, () => ({
         x: Math.random() * width,
         y: Math.random() * height,
